@@ -1,5 +1,4 @@
 ﻿using RealEstateAgentRanking.Application.Listings;
-using RealEstateAgentRanking.Infrastructure.Funda.Contracts;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
@@ -25,7 +24,7 @@ internal class FundaApiListingSource : IListingSource
 
         while (hasNextPage)
         {
-            var filterQuery = query.Build();
+            var filterQuery = query.ToFundaSearchPath();
             var data = await client.GetPageAsync(filterQuery, page, pagesize, cancellationToken);
 
             foreach (var x in data.Objects)

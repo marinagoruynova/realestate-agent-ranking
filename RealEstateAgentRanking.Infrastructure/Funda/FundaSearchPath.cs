@@ -1,10 +1,10 @@
 ﻿using RealEstateAgentRanking.Application.Listings;
 
-namespace RealEstateAgentRanking.Infrastructure.Funda.Contracts;
+namespace RealEstateAgentRanking.Infrastructure.Funda;
 
-internal static class ListingSerachPath
+internal static class FundaSearchPath
 {
-    public static string Build(this ListingQuery query)
+    public static string ToFundaSearchPath(this ListingQuery query)
     {
         var city = Uri.EscapeDataString(query.City);
 
