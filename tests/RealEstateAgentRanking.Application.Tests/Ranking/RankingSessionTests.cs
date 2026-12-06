@@ -1,6 +1,7 @@
 using NSubstitute;
 using RealEstateAgentRanking.Application.Listings;
 using RealEstateAgentRanking.Application.Ranking;
+using RealEstateAgentRanking.Domain;
 
 namespace RealEstateAgentRanking.Application.Tests.Ranking;
 
@@ -21,14 +22,9 @@ public sealed class RankingSessionTests
     public async Task LoadListingSnapshotAsync_YieldsAllListingsFromSource()
     {
         GivenListings(Amsterdam, Listing("1", 1), Listing("2", 2));
-        var yielded = new List<ListingRecord>();
+        var yielded = await _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
 
-        await foreach (var listing in _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken))
-        {
-            yielded.Add(listing);
-        }
-
-        Assert.Equal(["1", "2"], yielded.Select(l => l.ListingId).ToList());
+        Assert.Equal(["1", "2"], yielded.Select(l => l.ListingId));
     }
 
     [Fact]
@@ -53,8 +49,8 @@ public sealed class RankingSessionTests
 
         var ranking = _session.GetAgentRanking(Amsterdam, 10);
         Assert.Equal(2, ranking.Count);
-        Assert.Contains(new AgentRanking(1, "De Vries Makelaardij", 1), ranking);
-        Assert.Contains(new AgentRanking(2, "Jansen Makelaars", 2), ranking);
+        Assert.Contains(new RankedAgent(1, "De Vries Makelaardij", 1), ranking);
+        Assert.Contains(new RankedAgent(2, "Jansen Makelaars", 2), ranking);
     }
 
     [Fact]
@@ -123,9 +119,9 @@ public sealed class RankingSessionTests
 
         Assert.Equal(
             [
-                new AgentRanking(2, "Jansen Makelaars", 3),
-                new AgentRanking(3, "Bakker Wonen", 2),
-                new AgentRanking(1, "De Vries Makelaardij", 1),
+                new RankedAgent(2, "Jansen Makelaars", 3),
+                new RankedAgent(3, "Bakker Wonen", 2),
+                new RankedAgent(1, "De Vries Makelaardij", 1),
             ],
             ranking);
     }

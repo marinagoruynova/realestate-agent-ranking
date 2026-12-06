@@ -9,8 +9,6 @@ namespace RealEstateAgentRanking.Infrastructure.Funda;
 
 internal static class FundaServiceCollectionExtensions
 {
-    public const string HttpClientName = "Funda";
-
     public static void AddFundaDataSource(this IServiceCollection services, string apiBaseAddress, string apiKey)
     {
         services.AddSingleton<IListingSource, FundaApiListingSource>();
