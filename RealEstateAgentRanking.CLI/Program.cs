@@ -23,10 +23,11 @@ if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey))
 using var provider = new ServiceCollection()
     .AddInfrastructure(baseUrl, apiKey)
     .AddApplication()
-    .AddSingleton<CommandShell>()
+    .AddScoped<CommandShell>()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
 
-var commandShell = provider.GetRequiredService<CommandShell>();
+using var scope = provider.CreateScope();
+var commandShell = scope.ServiceProvider.GetRequiredService<CommandShell>();
 
 await commandShell.RunAsync();
 

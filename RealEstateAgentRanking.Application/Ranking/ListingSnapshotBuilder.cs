@@ -28,11 +28,5 @@ internal sealed class ListingSnapshotBuilder
     /// Returns the agents ranked by listing count, highest first; ties are ordered by agent ID.
     /// The result is immutable: later calls to <see cref="Add"/> do not change it.
     /// </summary>
-    public IReadOnlyList<AgentRanking> Build() =>
-        _agents.Values
-            .Select(agent => new AgentRanking(agent.Id, agent.Name, agent.ListingsCount))
-            .OrderByDescending(ranking => ranking.ListingCount)
-            .ThenBy(ranking => ranking.AgentId)
-            .ToList()
-            .AsReadOnly();
+    public AgentRanking Build() => new AgentRanking(_agents.Values);
 }

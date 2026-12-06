@@ -1,4 +1,5 @@
-﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Domain;
 
 namespace RealEstateAgentRanking.Application.Ranking;
 
@@ -8,7 +9,7 @@ namespace RealEstateAgentRanking.Application.Ranking;
 /// </summary>
 public sealed class RankingSession(IListingSource listingSource)
 {
-    private readonly Dictionary<ListingQuery, IReadOnlyList<AgentRanking>> _snapshots = new();
+    private readonly Dictionary<ListingQuery, AgentRanking> _snapshots = new();
 
     /// <summary>
     /// Returns whether listings for <paramref name="query"/> have been loaded.
@@ -37,7 +38,7 @@ public sealed class RankingSession(IListingSource listingSource)
     /// Returns up to <paramref name="topN"/> agents with the most listings for <paramref name="query"/>, highest first.
     /// </summary>
     /// <exception cref="InvalidOperationException">Listings for <paramref name="query"/> have not been loaded.</exception>
-    public IReadOnlyList<AgentRanking> GetAgentRanking(ListingQuery query, int topN)
+    public IReadOnlyList<RankedAgent> GetAgentRanking(ListingQuery query, int topN)
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topN);
@@ -45,6 +46,6 @@ public sealed class RankingSession(IListingSource listingSource)
         if (!_snapshots.TryGetValue(query, out var snapshot))
             throw new InvalidOperationException($"No listings loaded for {query}. Call LoadListingSnapshotAsync first.");
 
-        return snapshot.Take(topN).ToList();
+        return snapshot.GetTop(topN);
     }
 }

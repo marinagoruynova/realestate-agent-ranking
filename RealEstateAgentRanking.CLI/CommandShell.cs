@@ -1,4 +1,4 @@
-﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Application.Listings;
 using RealEstateAgentRanking.Application.Ranking;
 
 namespace RealEstateAgentRanking.CLI;
@@ -126,11 +126,14 @@ internal sealed class CommandShell
             return;
         }
 
-        var ranking = _rankingSession.GetAgentRanking(query, count);
+        var agentsRanking = _rankingSession.GetAgentRanking(query, count);
 
-        for (var i = 0; i < ranking.Count; i++)
+        var position = 0;
+
+        foreach (var agent in agentsRanking)
         {
-            Console.WriteLine($"{i + 1}. {ranking[i].AgentName}: {ranking[i].ListingCount} listing(s)");
+            position++;
+            Console.WriteLine($"{position}. {agent.AgentName}: {agent.ListingCount} listing(s)");
         }
     }
 }
