@@ -4,11 +4,11 @@ using RealEstateAgentRanking.Domain;
 namespace RealEstateAgentRanking.Application.Ranking;
 
 /// <summary>
-/// Collects listing records into a snapshot of agents, each with their own listings.
+/// Collects listing records per agent and builds an immutable ranking snapshot from them.
 /// </summary>
 internal sealed class ListingSnapshotBuilder
 {
-    private readonly Dictionary<int, Agent> _agents = new Dictionary<int, Agent>();
+    private readonly Dictionary<int, Agent> _agents = new();
 
     /// <summary>
     /// Adds a listing to its agent, creating the agent the first time it is seen.
@@ -25,10 +25,14 @@ internal sealed class ListingSnapshotBuilder
     }
 
     /// <summary>
-    /// Returns the collected agents, keyed by agent ID.
+    /// Returns the agents ranked by listing count, highest first; ties are ordered by agent ID.
+    /// The result is immutable: later calls to <see cref="Add"/> do not change it.
     /// </summary>
-    public Dictionary<int, Agent> Build()
-    {
-        return _agents;
-    }
+    public IReadOnlyList<AgentRanking> Build() =>
+        _agents.Values
+            .Select(agent => new AgentRanking(agent.Id, agent.Name, agent.ListingsCount))
+            .OrderByDescending(ranking => ranking.ListingCount)
+            .ThenBy(ranking => ranking.AgentId)
+            .ToList()
+            .AsReadOnly();
 }

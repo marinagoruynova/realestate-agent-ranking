@@ -1,5 +1,4 @@
 ﻿using RealEstateAgentRanking.Application.Listings;
-using RealEstateAgentRanking.Domain;
 
 namespace RealEstateAgentRanking.Application.Ranking;
 
@@ -9,7 +8,7 @@ namespace RealEstateAgentRanking.Application.Ranking;
 /// </summary>
 public sealed class RankingSession(IListingSource listingSource)
 {
-    private readonly Dictionary<ListingQuery, Dictionary<int, Agent>> _snapshots = new();
+    private readonly Dictionary<ListingQuery, IReadOnlyList<AgentRanking>> _snapshots = new();
 
     /// <summary>
     /// Returns whether listings for <paramref name="query"/> have been loaded.
@@ -46,10 +45,6 @@ public sealed class RankingSession(IListingSource listingSource)
         if (!_snapshots.TryGetValue(query, out var snapshot))
             throw new InvalidOperationException($"No listings loaded for {query}. Call LoadListingSnapshotAsync first.");
 
-        return snapshot.Values
-            .OrderByDescending(agent => agent.ListingsCount)
-            .Take(topN)
-            .Select(agent => new AgentRanking(agent.Id, agent.Name, agent.ListingsCount))
-            .ToList();
+        return snapshot.Take(topN).ToList();
     }
 }
