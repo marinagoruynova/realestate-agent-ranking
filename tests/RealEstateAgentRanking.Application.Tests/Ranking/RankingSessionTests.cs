@@ -51,10 +51,10 @@ public sealed class RankingSessionTests
 
         await LoadCompletelyAsync(Amsterdam);
 
-        var ranking = _session.GetAgentRanking(Amsterdam, topN: 10);
-        Assert.Equal(
-            [new AgentRanking(2, "Jansen Makelaars", 2), new AgentRanking(1, "De Vries Makelaardij", 1)],
-            ranking);
+        var ranking = _session.GetAgentRanking(Amsterdam, 10);
+        Assert.Equal(2, ranking.Count);
+        Assert.Contains(new AgentRanking(1, "De Vries Makelaardij", 1), ranking);
+        Assert.Contains(new AgentRanking(2, "Jansen Makelaars", 2), ranking);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class RankingSessionTests
         GivenListings(Amsterdam, Listing("1", agentId: 1), Listing("2", agentId: 1));
         await LoadCompletelyAsync(Amsterdam);
 
-        var ranking = _session.GetAgentRanking(Amsterdam, topN: 10);
+        var ranking = _session.GetAgentRanking(Amsterdam, 10);
         Assert.Equal(2, Assert.Single(ranking).ListingCount);
     }
 
@@ -105,6 +105,55 @@ public sealed class RankingSessionTests
         Assert.True(_session.IsLoaded(Amsterdam));
         Assert.False(_session.IsLoaded(AmsterdamWithGarden));
         _ = _listingSource.Received(1).GetListingsAsync(Amsterdam, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetAgentRanking_OrdersAgentsByListingCountDescending()
+    {
+        GivenListings(Amsterdam,
+            Listing("1", agentId: 1, "De Vries Makelaardij"),
+            Listing("2", agentId: 2, "Jansen Makelaars"),
+            Listing("3", agentId: 2, "Jansen Makelaars"),
+            Listing("4", agentId: 2, "Jansen Makelaars"),
+            Listing("5", agentId: 3, "Bakker Wonen"),
+            Listing("6", agentId: 3, "Bakker Wonen"));
+        await LoadCompletelyAsync(Amsterdam);
+
+        var ranking = _session.GetAgentRanking(Amsterdam, 10);
+
+        Assert.Equal(
+            [
+                new AgentRanking(2, "Jansen Makelaars", 3),
+                new AgentRanking(3, "Bakker Wonen", 2),
+                new AgentRanking(1, "De Vries Makelaardij", 1),
+            ],
+            ranking);
+    }
+
+    [Fact]
+    public async Task GetAgentRanking_ReturnsAtMostTopNAgents()
+    {
+        GivenListings(Amsterdam,
+            Listing("1", agentId: 1), Listing("2", agentId: 2), Listing("3", agentId: 2));
+        await LoadCompletelyAsync(Amsterdam);
+
+        var ranking = _session.GetAgentRanking(Amsterdam, 1);
+
+        Assert.Equal(2, Assert.Single(ranking).AgentId);
+    }
+
+    [Fact]
+    public void GetAgentRanking_WhenQueryNotLoaded_Throws()
+    {
+        Assert.Throws<InvalidOperationException>(() => _session.GetAgentRanking(Amsterdam, 10));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void GetAgentRanking_WhenTopNNotPositive_Throws(int topN)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => _session.GetAgentRanking(Amsterdam, topN));
     }
 
     private static ListingRecord Listing(string listingId, int agentId, string agentName = "Agent") =>

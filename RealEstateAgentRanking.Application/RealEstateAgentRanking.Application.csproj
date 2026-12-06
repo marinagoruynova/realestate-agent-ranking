@@ -3,6 +3,9 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="RealEstateAgentRanking.Application.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\RealEstateAgentRanking.Domain\RealEstateAgentRanking.Domain.csproj" />
   </ItemGroup>
 </Project>
