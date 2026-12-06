@@ -1,4 +1,5 @@
-﻿using RealEstateAgentRanking.Application;
+﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Infrastructure.Funda.Contracts;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
@@ -14,7 +15,7 @@ internal class FundaApiListingSource : IListingSource
         _apiOptions = apiOptions;
     }
 
-    public async IAsyncEnumerable<ListingRecord> GetListingsAsync(string city, string filter, CancellationToken cancellationToken = default)
+    public async IAsyncEnumerable<ListingRecord> GetListingsAsync(ListingQuery query, CancellationToken cancellationToken = default)
     {
         var listings = new List<ListingRecord>();
 
@@ -24,7 +25,8 @@ internal class FundaApiListingSource : IListingSource
 
         while (hasNextPage)
         {
-            var data = await client.GetPageAsync(city, filter, page, pagesize, cancellationToken);
+            var filterQuery = query.Build();
+            var data = await client.GetPageAsync(filterQuery, page, pagesize, cancellationToken);
 
             foreach (var x in data.Objects)
             {

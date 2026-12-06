@@ -1,4 +1,5 @@
-﻿using RealEstateAgentRanking.Domain;
+﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Domain;
 
 namespace RealEstateAgentRanking.Application.Ranking;
 

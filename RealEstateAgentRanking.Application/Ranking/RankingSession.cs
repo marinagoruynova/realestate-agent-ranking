@@ -1,41 +1,55 @@
-﻿using RealEstateAgentRanking.Domain;
+﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Domain;
 
 namespace RealEstateAgentRanking.Application.Ranking;
 
 /// <summary>
-/// Loads listings from an <see cref="IListingSource"/> to snapshot and ranks real estate agents.
+/// Loads listings from an <see cref="IListingSource"/> into snapshots, one per <see cref="ListingQuery"/>,
+/// and ranks real estate agents by their number of listings.
 /// </summary>
 public sealed class RankingSession(IListingSource listingSource)
 {
-    private Dictionary<int, Agent>? _snapshot;
+    private readonly Dictionary<ListingQuery, Dictionary<int, Agent>> _snapshots = new();
 
     /// <summary>
-    /// Loads listings from the listing source and builds a snapshot of agents with their listings.
+    /// Returns whether listings for <paramref name="query"/> have been loaded.
     /// </summary>
-    public async IAsyncEnumerable<ListingRecord> LoadAsync()
+    public bool IsLoaded(ListingQuery query) => _snapshots.ContainsKey(query);
+
+    public async IAsyncEnumerable<ListingRecord> LoadAsync(
+        ListingQuery query,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(query);
+
         var builder = new ListingSnapshotBuilder();
 
-        await foreach (var listing in listingSource.GetListingsAsync("amsterdam", "tuin", CancellationToken.None))
+        await foreach (var listing in listingSource.GetListingsAsync(query, cancellationToken))
         {
             builder.Add(listing);
 
             yield return listing;
         }
 
-        _snapshot = builder.Build();
+        _snapshots[query] = builder.Build();
     }
 
     /// <summary>
-    /// Returns the agents with the most listings, highest first.
+    /// Returns up to <paramref name="topN"/> agents with the most listings for <paramref name="query"/>, highest first.
     /// </summary>
-    public IReadOnlyList<AgentRanking> GetAgentRanking(int topN)
+    /// <exception cref="InvalidOperationException">Listings for <paramref name="query"/> have not been loaded.</exception>
+    public IReadOnlyList<AgentRanking> GetAgentRanking(ListingQuery query, int topN)
     {
-        if (_snapshot == null) throw new InvalidOperationException("LoadAsync must be called before GetAgentRanking.");
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topN);
 
-        return _snapshot.OrderByDescending(x => x.Value.ListingsCount)
+        if (!_snapshots.TryGetValue(query, out var snapshot))
+            throw new InvalidOperationException($"No listings loaded for {query}. Call LoadAsync first.");
+
+        return snapshot.Values
+            .OrderByDescending(agent => agent.ListingsCount)
             .Take(topN)
-            .Select(x => new AgentRanking(x.Key, x.Value.Name, x.Value.ListingsCount))
+            .Select(agent => new AgentRanking(agent.Id, agent.Name, agent.ListingsCount))
             .ToList();
     }
 }
