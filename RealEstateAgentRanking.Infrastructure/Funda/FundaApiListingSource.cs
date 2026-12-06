@@ -20,7 +20,7 @@ internal class FundaApiListingSource : IListingSource
 
         var page = 1;
         var hasNextPage = true;
-        var client = new FundaHttpClient(_httpClientFactory.CreateClient("FundaHttpClient"), _apiOptions.ApiKey);
+        var client = new FundaHttpClient(_httpClientFactory.CreateClient(FundaServiceCollectionExtensions.HttpClientName), _apiOptions.ApiKey);
 
         while (hasNextPage)
         {
