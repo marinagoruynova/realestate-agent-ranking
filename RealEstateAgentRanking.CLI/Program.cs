@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RealEstateAgentRanking.Application;
+using RealEstateAgentRanking.CLI;
 using RealEstateAgentRanking.Infrastructure;
 
 var config = new ConfigurationBuilder()
@@ -22,6 +23,11 @@ if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey))
 using var provider = new ServiceCollection()
     .AddInfrastructure(baseUrl, apiKey)
     .AddApplication()
+    .AddSingleton<CommandShell>()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
+
+var commandShell = provider.GetRequiredService<CommandShell>();
+
+await commandShell.RunAsync();
 
 return 0;
