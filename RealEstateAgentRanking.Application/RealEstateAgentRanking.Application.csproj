@@ -1,3 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
+  <ItemGroup>
+    <ProjectReference Include="..\RealEstateAgentRanking.Domain\RealEstateAgentRanking.Domain.csproj" />
+  </ItemGroup>
 </Project>
