@@ -1,4 +1,5 @@
-﻿using RealEstateAgentRanking.Application.Ranking;
+﻿using RealEstateAgentRanking.Application.Listings;
+using RealEstateAgentRanking.Application.Ranking;
 
 namespace RealEstateAgentRanking.CLI;
 
@@ -47,7 +48,7 @@ internal sealed class CommandShell
             {
                 Console.WriteLine(ex.Message);
             }
-            catch (HttpRequestException ex) //TODO: catch more specific exceptions
+            catch (ListingSourceException ex)
             {
                 Console.WriteLine($"Failed to load listings: {ex.Message}");
             }
@@ -82,13 +83,20 @@ internal sealed class CommandShell
 
         var loadedItems = 0;
 
-        await foreach (var _ in _rankingSession.LoadListingSnapshotAsync(query))
+        try
         {
-            loadedItems++;
-            Console.Write($"\rLoading {query}... {loadedItems} listing(s)");
+            await foreach (var _ in _rankingSession.LoadListingSnapshotAsync(query))
+            {
+                loadedItems++;
+                Console.Write($"\rLoading {query}... {loadedItems} listing(s)");
+            }
+        }
+        finally
+        {
+            if (loadedItems > 0)
+                Console.WriteLine();
         }
 
-        Console.WriteLine();
         Console.WriteLine($"Loading is done. {loadedItems} listing(s) loaded for {query}.");
     }
 

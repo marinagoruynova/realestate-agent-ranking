@@ -1,11 +1,8 @@
 ﻿using System.Net;
 using System.Threading.RateLimiting;
-
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
-
 using Polly;
-
 using RealEstateAgentRanking.Application.Listings;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
@@ -32,7 +29,7 @@ internal static class FundaServiceCollectionExtensions
             AutoReplenishment = true
         }));
 
-        services.AddHttpClient(HttpClientName, c =>
+        services.AddHttpClient<IFundaHttpClient, FundaHttpClient>(c =>
         {
             c.BaseAddress = new Uri(apiBaseAddress);
             c.DefaultRequestHeaders.Add("Accept", "application/json");

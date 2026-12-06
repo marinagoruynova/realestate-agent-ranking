@@ -1,24 +1,45 @@
-﻿
-using System.Net;
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
+using System.Text.Json;
 
+using Polly.Timeout;
+
+using RealEstateAgentRanking.Application.Listings;
 using RealEstateAgentRanking.Infrastructure.Funda.Contracts;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
-internal sealed class FundaHttpClient(HttpClient httpClient, string apiKey)
+internal sealed class FundaHttpClient(HttpClient httpClient, FundaApiOptions apiOptions) : IFundaHttpClient
 {
+    /// <summary>
+    /// Fetches one page of listings matching <paramref name="filterQuery"/>.
+    /// </summary>
+    /// <exception cref="ListingSourceException">
+    /// Funda returned a non-success status code or an invalid response, or could not be reached.
+    /// </exception>
     public async Task<ApiResponseDto> GetPageAsync(string filterQuery, int page, int pagesize, CancellationToken ct = default)
     {
-        using var response = await httpClient.GetAsync($"/feeds/Aanbod.svc/json/{apiKey}/?type=koop&zo={filterQuery}&page={page}&pagesize={pagesize}", ct);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filterQuery);
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pagesize);
 
-        if (response.StatusCode == HttpStatusCode.NotFound)
-            return null;
+        var requestUri = $"/feeds/Aanbod.svc/json/{apiOptions.ApiKey}/?type=koop&zo={filterQuery}&page={page}&pagesize={pagesize}";
 
-        response.EnsureSuccessStatusCode();
+        try
+        {
+            using var response = await httpClient.GetAsync(requestUri, ct);
 
-        var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponseDto>(ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ListingSourceException(
+                    $"Funda returned {(int)response.StatusCode} ({response.StatusCode}) for '{filterQuery}', page {page}.");
+            }
 
-        return apiResponse;
+            return await response.Content.ReadFromJsonAsync<ApiResponseDto>(ct)
+                ?? throw new ListingSourceException($"Funda returned an empty response for '{filterQuery}', page {page}.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TimeoutRejectedException)
+        {
+            throw new ListingSourceException($"Could not read listings for '{filterQuery}', page {page} from Funda.", ex);
+        }
     }
 }

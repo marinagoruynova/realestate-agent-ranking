@@ -5,13 +5,11 @@ namespace RealEstateAgentRanking.Infrastructure.Funda;
 internal class FundaApiListingSource : IListingSource
 {
     private const int pagesize = 25;
-    private IHttpClientFactory _httpClientFactory;
-    private FundaApiOptions _apiOptions;
+    private readonly IFundaHttpClient _fundaHttpClient;
 
-    public FundaApiListingSource(IHttpClientFactory httpClientFactory, FundaApiOptions apiOptions)
+    public FundaApiListingSource(IFundaHttpClient fundaHttpClient)
     {
-        _httpClientFactory = httpClientFactory;
-        _apiOptions = apiOptions;
+        _fundaHttpClient = fundaHttpClient;
     }
 
     public async IAsyncEnumerable<ListingRecord> GetListingsAsync(ListingQuery query, CancellationToken cancellationToken = default)
@@ -20,12 +18,11 @@ internal class FundaApiListingSource : IListingSource
 
         var page = 1;
         var hasNextPage = true;
-        var client = new FundaHttpClient(_httpClientFactory.CreateClient(FundaServiceCollectionExtensions.HttpClientName), _apiOptions.ApiKey);
 
         while (hasNextPage)
         {
             var filterQuery = query.ToFundaSearchPath();
-            var data = await client.GetPageAsync(filterQuery, page, pagesize, cancellationToken);
+            var data = await _fundaHttpClient.GetPageAsync(filterQuery, page, pagesize, cancellationToken);
 
             foreach (var x in data.Objects)
             {
