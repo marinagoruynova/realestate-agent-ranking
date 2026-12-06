@@ -82,7 +82,7 @@ internal sealed class CommandShell
 
         var loadedItems = 0;
 
-        await foreach (var _ in _rankingSession.LoadAsync(query))
+        await foreach (var _ in _rankingSession.LoadListingSnapshotAsync(query))
         {
             loadedItems++;
             Console.Write($"\rLoading {query}... {loadedItems} listing(s)");

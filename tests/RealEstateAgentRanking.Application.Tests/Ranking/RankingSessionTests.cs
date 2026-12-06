@@ -18,12 +18,12 @@ public sealed class RankingSessionTests
     }
 
     [Fact]
-    public async Task LoadAsync_YieldsAllListingsFromSource()
+    public async Task LoadListingSnapshotAsync_YieldsAllListingsFromSource()
     {
         GivenListings(Amsterdam, Listing("1", 1), Listing("2", 2));
         var yielded = new List<ListingRecord>();
 
-        await foreach (var listing in _session.LoadAsync(Amsterdam, TestContext.Current.CancellationToken))
+        await foreach (var listing in _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken))
         {
             yielded.Add(listing);
         }
@@ -32,24 +32,24 @@ public sealed class RankingSessionTests
     }
 
     [Fact]
-    public async Task LoadAsync_WhenFullyEnumerated_MarksQueryAsLoaded()
+    public async Task LoadListingSnapshotAsync_WhenFullyEnumerated_MarksQueryAsLoaded()
     {
         GivenListings(Amsterdam, Listing("1", agentId: 1));
 
-        await LoadAsync(Amsterdam);
+        await LoadCompletelyAsync(Amsterdam);
 
         Assert.True(_session.IsLoaded(Amsterdam));
     }
 
     [Fact]
-    public async Task LoadAsync_GroupsListingsByAgent()
+    public async Task LoadListingSnapshotAsync_GroupsListingsByAgent()
     {
         GivenListings(Amsterdam,
             Listing("1", agentId: 1, "De Vries Makelaardij"),
             Listing("2", agentId: 2, "Jansen Makelaars"),
             Listing("3", agentId: 2, "Jansen Makelaars"));
 
-        await LoadAsync(Amsterdam);
+        await LoadCompletelyAsync(Amsterdam);
 
         var ranking = _session.GetAgentRanking(Amsterdam, topN: 10);
         Assert.Equal(
@@ -58,11 +58,11 @@ public sealed class RankingSessionTests
     }
 
     [Fact]
-    public async Task LoadAsync_WhenEnumerationStopsEarly_DoesNotStoreSnapshot()
+    public async Task LoadListingSnapshotAsync_WhenEnumerationStopsEarly_DoesNotStoreSnapshot()
     {
         GivenListings(Amsterdam, Listing("1", agentId: 1), Listing("2", agentId: 2));
 
-        await foreach (var _ in _session.LoadAsync(Amsterdam, TestContext.Current.CancellationToken))
+        await foreach (var _ in _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken))
         {
             break;
         }
@@ -71,36 +71,36 @@ public sealed class RankingSessionTests
     }
 
     [Fact]
-    public async Task LoadAsync_WhenSourceFails_DoesNotStoreSnapshot()
+    public async Task LoadListingSnapshotAsync_WhenSourceFails_DoesNotStoreSnapshot()
     {
         _listingSource
             .GetListingsAsync(Amsterdam, Arg.Any<CancellationToken>())
             .Returns(_ => FailAfter(Listing("1", agentId: 1)));
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => LoadAsync(Amsterdam));
+        await Assert.ThrowsAsync<HttpRequestException>(() => LoadCompletelyAsync(Amsterdam));
 
         Assert.False(_session.IsLoaded(Amsterdam));
     }
 
     [Fact]
-    public async Task LoadAsync_SecondLoad_ReplacesSnapshot()
+    public async Task LoadListingSnapshotAsync_SecondLoad_ReplacesSnapshot()
     {
         GivenListings(Amsterdam, Listing("1", agentId: 1));
-        await LoadAsync(Amsterdam);
+        await LoadCompletelyAsync(Amsterdam);
 
         GivenListings(Amsterdam, Listing("1", agentId: 1), Listing("2", agentId: 1));
-        await LoadAsync(Amsterdam);
+        await LoadCompletelyAsync(Amsterdam);
 
         var ranking = _session.GetAgentRanking(Amsterdam, topN: 10);
         Assert.Equal(2, Assert.Single(ranking).ListingCount);
     }
 
     [Fact]
-    public async Task LoadAsync_OnlyMarksTheLoadedQuery()
+    public async Task LoadListingSnapshotAsync_OnlyMarksTheLoadedQuery()
     {
         GivenListings(Amsterdam, Listing("1", agentId: 1));
 
-        await LoadAsync(Amsterdam);
+        await LoadCompletelyAsync(Amsterdam);
 
         Assert.True(_session.IsLoaded(Amsterdam));
         Assert.False(_session.IsLoaded(AmsterdamWithGarden));
@@ -137,9 +137,9 @@ public sealed class RankingSessionTests
         throw new HttpRequestException("Data source unavailable");
     }
 
-    private async Task LoadAsync(ListingQuery query)
+    private async Task LoadCompletelyAsync(ListingQuery query)
     {
-        await foreach (var _ in _session.LoadAsync(query, TestContext.Current.CancellationToken))
+        await foreach (var _ in _session.LoadListingSnapshotAsync(query, TestContext.Current.CancellationToken))
         {
         }
     }

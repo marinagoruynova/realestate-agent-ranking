@@ -16,7 +16,7 @@ public sealed class RankingSession(IListingSource listingSource)
     /// </summary>
     public bool IsLoaded(ListingQuery query) => _snapshots.ContainsKey(query);
 
-    public async IAsyncEnumerable<ListingRecord> LoadAsync(
+    public async IAsyncEnumerable<ListingRecord> LoadListingSnapshotAsync(
         ListingQuery query,
         CancellationToken cancellationToken = default)
     {
@@ -44,7 +44,7 @@ public sealed class RankingSession(IListingSource listingSource)
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(topN);
 
         if (!_snapshots.TryGetValue(query, out var snapshot))
-            throw new InvalidOperationException($"No listings loaded for {query}. Call LoadAsync first.");
+            throw new InvalidOperationException($"No listings loaded for {query}. Call LoadListingSnapshotAsync first.");
 
         return snapshot.Values
             .OrderByDescending(agent => agent.ListingsCount)
