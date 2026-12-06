@@ -1,0 +1,18 @@
+<Project>
+  <!-- Shared settings for every project in the repo -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Code style and analysis -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Required for IDE0005 (unused usings) to be reported on build -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Don't require XML doc comments on public members -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>
