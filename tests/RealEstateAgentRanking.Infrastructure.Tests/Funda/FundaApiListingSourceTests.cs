@@ -16,29 +16,68 @@ public class FundaApiListingSourceTests
     }
 
     [Fact]
-    public async Task GetListingsAsync_ReturnsListingsFromFundaApi()
+    public async Task GetListingsAsync_ReadsAllPagesInOrder()
     {
+        GivenPage(current: 1, total: 3, Dto("a", agentId: 1), Dto("b", agentId: 2));
+        GivenPage(current: 2, total: 3, Dto("c", agentId: 1));
+        GivenPage(current: 3, total: 3, Dto("d", agentId: 3));
+
+        var listings = await LoadAllAsync();
+
+        Assert.Equal(["a", "b", "c", "d"], listings.Select(l => l.ListingId));
+        await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), 1, Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), 2, Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), 3, Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_StopsAfterLastPage()
+    {
+        GivenPage(current: 1, total: 1, Dto("a", agentId: 1));
+
+        await LoadAllAsync();
+
+        await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await _fundaHttpClient.DidNotReceive().GetPageAsync(Arg.Any<string>(), 2, Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_EmptyResult_ReturnsNoListings()
+    {
+        GivenPage(current: 1, total: 1);
+
+        var listings = await LoadAllAsync();
+
+        Assert.Empty(listings);
+        await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_EmptyPageInTheMiddle_ContinuesToNextPage()
+    {
+        GivenPage(current: 1, total: 3, Dto("a", agentId: 1));
+        GivenPage(current: 2, total: 3);
+        GivenPage(current: 3, total: 3, Dto("c", agentId: 1));
+
+        var listings = await LoadAllAsync();
+
+        Assert.Equal(["a", "c"], listings.Select(l => l.ListingId));
+    }
+
+    private void GivenPage(int current, int total, params ListingDto[] listings) =>
         _fundaHttpClient
-            .GetPageAsync("/amsterdam/", 1, Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .GetPageAsync(Arg.Any<string>(), current, Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(new ApiResponseDto
             {
-                Objects =
-                [
-                    new ListingDto { Id = "a", MakelaarId = 1, MakelaarNaam = "De Vries Makelaardij", Adres = "Damrak 1" },
-                    new ListingDto { Id = "b", MakelaarId = 2, MakelaarNaam = "Jansen Makelaars", Adres = "Rokin 2" },
-                ],
-                Paging = new PagingDto { HuidigePagina = 1, AantalPaginas = 1 },
+                Objects = listings,
+                Paging = new PagingDto { HuidigePagina = current, AantalPaginas = total },
             });
 
-        var listings = await _listingSource
+    private static ListingDto Dto(string id, int agentId) =>
+        new() { Id = id, MakelaarId = agentId, MakelaarNaam = $"Makelaar {agentId}", Adres = $"Straat {id}" };
+
+    private async Task<List<ListingRecord>> LoadAllAsync() =>
+        await _listingSource
             .GetListingsAsync(new ListingQuery("amsterdam"), TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken);
-
-        Assert.Equal(
-            [
-                new ListingRecord("a", 1, "De Vries Makelaardij", "Damrak 1"),
-                new ListingRecord("b", 2, "Jansen Makelaars", "Rokin 2"),
-            ],
-            listings);
-    }
 }
