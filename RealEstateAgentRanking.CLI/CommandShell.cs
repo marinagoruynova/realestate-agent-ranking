@@ -2,8 +2,11 @@
 
 namespace RealEstateAgentRanking.CLI;
 
-internal class CommandShell
+internal sealed class CommandShell
 {
+    private const string LoadUsage = "load -c <city> -f <feature>";
+    private const string TopUsage = "top -c <city> -f <feature> -n <number>";
+
     private readonly RankingSession _rankingSession;
 
     public CommandShell(RankingSession rankingSession)
@@ -20,7 +23,7 @@ internal class CommandShell
         {
             Console.Write("> ");
             var input = Console.ReadLine();
-            if (input == null) 
+            if (input == null)
             {
                 Console.WriteLine("Exiting the application.");
                 return;
@@ -29,12 +32,12 @@ internal class CommandShell
             var args = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (args.Length == 0) continue;
 
-            try 
+            try
             {
                 switch (args[0].ToLowerInvariant())
                 {
-                    case "load": await LoadAsync(); break;
-                    case "top": ShowAgentRanking(args.Length > 1 ? args[1] : null); break;
+                    case "load": await LoadAsync(args[1..]); break;
+                    case "top": ShowAgentRanking(args[1..]); break;
                     case "help": ShowHelp(); break;
                     case "exit": Console.WriteLine("Exiting the application."); return;
                     default: Console.WriteLine($"Unknown command: {args[0]}. Type 'help'."); break;
@@ -54,40 +57,72 @@ internal class CommandShell
     private static void ShowHelp()
     {
         Console.WriteLine("Available commands:");
-        Console.WriteLine("  load      - Load listings from Funda");
-        Console.WriteLine("  top [n]   - Show the top n agents by number of listings (default 10); run 'load' first");
-        Console.WriteLine("  help      - Show this help message");
-        Console.WriteLine("  exit      - Exit the application");
+        Console.WriteLine($"  {LoadUsage} - Load listings from Funda");
+        Console.WriteLine($"  {TopUsage} - Show the agents with the most listings; run 'load' first");
+        Console.WriteLine($"  {"help"} - Show this help message");
+        Console.WriteLine($"  {"exit"} - Exit the application");
+        Console.WriteLine();
+        Console.WriteLine($"Features: {ListingQueryParser.SupportedFeatures}");
+        Console.WriteLine("Example: load -c amsterdam -f garden, then top -c amsterdam -f garden -n 10");
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(string[] args)
     {
-        var loadedItems = 0;
-
-        await foreach (var item in _rankingSession.LoadAsync())
+        if (args is not ["-c", var city, "-f", var featureName])
         {
-            loadedItems++;
-            Console.WriteLine($"Loaded {loadedItems} item(s)");
-        }
-
-        Console.WriteLine($"Loading is done. {loadedItems} item(s) loaded.");
-    }
-    private void ShowAgentRanking(string? arg)
-    {
-        var count = 10;
-
-        if (arg is not null && !int.TryParse(arg, out count) || count < 0)
-        {
-            Console.WriteLine($"Usage: top <positive number>");
-
+            Console.WriteLine($"Usage: {LoadUsage}");
             return;
         }
 
-        var topN = _rankingSession.GetAgentRanking(count);
-
-        foreach (var agent in topN)
+        if (!ListingQueryParser.TryParse(city, featureName, out var query, out var error))
         {
-            Console.WriteLine($"{agent.AgentName}: {agent.ListingCount} listing(s)");
+            Console.WriteLine(error);
+            return;
+        }
+
+        var loadedItems = 0;
+
+        await foreach (var _ in _rankingSession.LoadAsync(query))
+        {
+            loadedItems++;
+            Console.Write($"\rLoading {query}... {loadedItems} listing(s)");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"Loading is done. {loadedItems} listing(s) loaded for {query}.");
+    }
+
+    private void ShowAgentRanking(string[] args)
+    {
+        if (args is not ["-c", var city, "-f", var featureName, "-n", var numberText])
+        {
+            Console.WriteLine($"Usage: {TopUsage}");
+            return;
+        }
+
+        if (!ListingQueryParser.TryParse(city, featureName, out var query, out var error))
+        {
+            Console.WriteLine(error);
+            return;
+        }
+
+        if (!int.TryParse(numberText, out var count) || count <= 0)
+        {
+            Console.WriteLine($"Number must be a positive whole number, got '{numberText}'.");
+            return;
+        }
+
+        if (!_rankingSession.IsLoaded(query))
+        {
+            Console.WriteLine($"No listings loaded for {query}. Run: load {ListingQueryParser.Format(query)}");
+            return;
+        }
+
+        var ranking = _rankingSession.GetAgentRanking(query, count);
+
+        for (var i = 0; i < ranking.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {ranking[i].AgentName}: {ranking[i].ListingCount} listing(s)");
         }
     }
 }
