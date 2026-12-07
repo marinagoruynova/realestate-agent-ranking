@@ -26,7 +26,8 @@ internal class FundaApiListingSource : IListingSource
 
             foreach (var x in data.Objects)
             {
-                yield return new ListingRecord(x.Id, x.MakelaarId, x.MakelaarNaam, x.Adres);
+                if (x is not null)
+                    yield return new ListingRecord(x.Id, x.MakelaarId, x.MakelaarNaam, x.Adres);
             }
 
             hasNextPage = data.Paging.HuidigePagina < data.Paging.AantalPaginas;

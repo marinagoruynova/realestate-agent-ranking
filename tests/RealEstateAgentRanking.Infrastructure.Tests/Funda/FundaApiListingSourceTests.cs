@@ -52,6 +52,7 @@ public class FundaApiListingSourceTests
         await _fundaHttpClient.Received(1).GetPageAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
+
     [Fact]
     public async Task GetListingsAsync_EmptyPageInTheMiddle_ContinuesToNextPage()
     {
@@ -62,6 +63,16 @@ public class FundaApiListingSourceTests
         var listings = await LoadAllAsync();
 
         Assert.Equal(["a", "c"], listings.Select(l => l.ListingId));
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_NullListingOnPage_IsSkipped()
+    {
+        GivenPage(current: 1, total: 1, Dto("a", agentId: 1), null!, Dto("b", agentId: 2));
+
+        var listings = await LoadAllAsync();
+
+        Assert.Equal(["a", "b"], listings.Select(l => l.ListingId));
     }
 
     private void GivenPage(int current, int total, params ListingDto[] listings) =>
