@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-
 using RealEstateAgentRanking.Infrastructure.Funda;
 
 namespace RealEstateAgentRanking.Infrastructure;
