@@ -27,4 +27,22 @@ public sealed class AgentTests
 
         Assert.Equal(1, _agent.ListingsCount);
     }
+
+    [Fact]
+    public void AddListing_ListingOfAnotherAgent_Throws()
+    {
+        var otherAgentsListing = new Listing("a", 2, "Damrak 1");
+
+        Assert.Throws<ArgumentException>(() => _agent.AddListing(otherAgentsListing));
+    }
+
+    [Fact]
+    public void AddListing_ListingOfAnotherAgent_IsNotCounted()
+    {
+        _agent.AddListing(new Listing("a", 1, "Damrak 1"));
+
+        Assert.Throws<ArgumentException>(() => _agent.AddListing(new Listing("b", 2, "Rokin 2")));
+
+        Assert.Equal(1, _agent.ListingsCount);
+    }
 }

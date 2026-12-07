@@ -10,6 +10,11 @@ public class Agent
 
     public void AddListing(Listing listing)
     {
+        if (listing.AgentId != Id)
+        {
+            throw new ArgumentException($"Listing agent id {listing.AgentId} does not match agent id {Id}");
+        }
+
         _listings.TryAdd(listing.Id, listing);
     }
 }
