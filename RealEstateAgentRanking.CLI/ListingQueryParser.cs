@@ -17,6 +17,9 @@ internal static class ListingQueryParser
     /// <summary>Feature words to show in help and error messages.</summary>
     public static string SupportedFeatures => string.Join(", ", FeatureNames.Keys);
 
+    /// <summary>
+    /// Parses a city and feature name into a <see cref="ListingQuery"/>. Returns false if the feature name is unknown.
+    /// </summary>
     public static bool TryParse(
         string city,
         string featureName,

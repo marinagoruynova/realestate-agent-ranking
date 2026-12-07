@@ -1,12 +1,8 @@
 ﻿namespace RealEstateAgentRanking.Application.Listings;
 
 /// <summary>
-/// What to search for: a city and at most one feature filter.
+/// Query for listings, consisting of a city name and an optional feature filter.
 /// </summary>
-/// <remarks>
-/// A record, so two queries with the same city and feature are equal. This lets a query
-/// be used as the key for its loaded snapshot.
-/// </remarks>
 public sealed record ListingQuery
 {
     /// <summary>City name, trimmed and lower-cased.</summary>

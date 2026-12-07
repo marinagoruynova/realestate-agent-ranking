@@ -4,6 +4,7 @@ namespace RealEstateAgentRanking.Infrastructure.Funda;
 
 internal static class FundaSearchPath
 {
+    /// <summary>Converts a <see cref="ListingQuery"/> into a Funda search path string.</summary>
     public static string ToFundaSearchPath(this ListingQuery query)
     {
         var city = Uri.EscapeDataString(query.City);
