@@ -3,17 +3,12 @@ using RealEstateAgentRanking.Application.Ranking;
 
 namespace RealEstateAgentRanking.CLI;
 
-internal sealed class CommandShell
+internal sealed class CommandShell(RankingSession rankingSession)
 {
     private const string LoadUsage = "load -c <city> -f <feature>";
     private const string TopUsage = "top -c <city> -f <feature> -n <number>";
 
-    private readonly RankingSession _rankingSession;
-
-    public CommandShell(RankingSession rankingSession)
-    {
-        _rankingSession = rankingSession;
-    }
+    private readonly RankingSession _rankingSession = rankingSession;
 
     public async Task RunAsync()
     {
@@ -31,7 +26,10 @@ internal sealed class CommandShell
             }
 
             var args = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (args.Length == 0) continue;
+            if (args.Length == 0)
+            {
+                continue;
+            }
 
             try
             {
@@ -94,7 +92,9 @@ internal sealed class CommandShell
         finally
         {
             if (loadedItems > 0)
+            {
                 Console.WriteLine();
+            }
         }
 
         Console.WriteLine($"Loading is done. {loadedItems} listing(s) loaded for {query}.");

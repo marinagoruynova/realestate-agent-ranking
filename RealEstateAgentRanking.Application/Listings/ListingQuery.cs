@@ -19,7 +19,9 @@ public sealed record ListingQuery
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(city);
         if (!Enum.IsDefined(feature))
+        {
             throw new ArgumentOutOfRangeException(nameof(feature), feature, "Unknown listing feature.");
+        }
 
         City = city.Trim().ToLowerInvariant();
         Feature = feature;

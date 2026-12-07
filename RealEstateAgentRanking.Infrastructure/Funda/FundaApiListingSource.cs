@@ -1,18 +1,14 @@
-﻿using RealEstateAgentRanking.Application.Listings;
+﻿using System.Runtime.CompilerServices;
+using RealEstateAgentRanking.Application.Listings;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
-internal class FundaApiListingSource : IListingSource
+internal class FundaApiListingSource(IFundaHttpClient fundaHttpClient) : IListingSource
 {
-    private const int pagesize = 25;
-    private readonly IFundaHttpClient _fundaHttpClient;
+    private const int PageSize = 25;
+    private readonly IFundaHttpClient _fundaHttpClient = fundaHttpClient;
 
-    public FundaApiListingSource(IFundaHttpClient fundaHttpClient)
-    {
-        _fundaHttpClient = fundaHttpClient;
-    }
-
-    public async IAsyncEnumerable<ListingRecord> GetListingsAsync(ListingQuery query, CancellationToken cancellationToken = default)
+    public async IAsyncEnumerable<ListingRecord> GetListingsAsync(ListingQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var listings = new List<ListingRecord>();
 
@@ -22,12 +18,14 @@ internal class FundaApiListingSource : IListingSource
         while (hasNextPage)
         {
             var filterQuery = query.ToFundaSearchPath();
-            var data = await _fundaHttpClient.GetPageAsync(filterQuery, page, pagesize, cancellationToken);
+            var data = await _fundaHttpClient.GetPageAsync(filterQuery, page, PageSize, cancellationToken);
 
             foreach (var x in data.Objects)
             {
                 if (x is not null)
+                {
                     yield return new ListingRecord(x.Id, x.MakelaarId, x.MakelaarNaam, x.Adres);
+                }
             }
 
             hasNextPage = data.Paging.HuidigePagina < data.Paging.AantalPaginas;

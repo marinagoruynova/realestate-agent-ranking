@@ -8,7 +8,7 @@ namespace RealEstateAgentRanking.Application.Ranking;
 /// </summary>
 internal sealed class ListingSnapshotBuilder
 {
-    private readonly Dictionary<int, Agent> _agents = new();
+    private readonly Dictionary<int, Agent> _agents = [];
 
     /// <summary>
     /// Adds a listing to its agent, creating the agent the first time it is seen.
@@ -28,5 +28,5 @@ internal sealed class ListingSnapshotBuilder
     /// Returns the agents ranked by listing count, highest first; ties are ordered by agent ID.
     /// The result is immutable: later calls to <see cref="Add"/> do not change it.
     /// </summary>
-    public AgentRanking Build() => new AgentRanking(_agents.Values);
+    public AgentRanking Build() => new(_agents.Values);
 }

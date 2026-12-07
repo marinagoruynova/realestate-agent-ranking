@@ -11,7 +11,7 @@ public class FundaApiListingSourceTests
     private readonly FundaApiListingSource _listingSource;
 
     public FundaApiListingSourceTests()
-    { 
+    {
         _listingSource = new FundaApiListingSource(_fundaHttpClient);
     }
 

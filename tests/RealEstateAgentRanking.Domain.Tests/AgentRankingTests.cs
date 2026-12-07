@@ -61,7 +61,9 @@ public sealed class AgentRankingTests
         var agent = new Agent { Id = id, Name = name };
 
         for (var i = 0; i < listingCount; i++)
+        {
             agent.AddListing(new Listing($"{id}-{i}", id, $"Straat {i}"));
+        }
 
         return agent;
     }

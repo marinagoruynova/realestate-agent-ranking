@@ -12,10 +12,7 @@ internal static class FundaServiceCollectionExtensions
     public static void AddFundaDataSource(this IServiceCollection services, string apiBaseAddress, string apiKey)
     {
         services.AddSingleton<IListingSource, FundaApiListingSource>();
-        services.AddSingleton(sp =>
-        {
-            return new FundaApiOptions(apiKey);
-        });
+        services.AddSingleton(sp => new FundaApiOptions(apiKey));
 
         services.AddSingleton(_ => new SlidingWindowRateLimiter(new SlidingWindowRateLimiterOptions
         {

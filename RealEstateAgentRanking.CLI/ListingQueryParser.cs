@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using RealEstateAgentRanking.Application.Listings;
 
 namespace RealEstateAgentRanking.CLI;
@@ -19,8 +20,8 @@ internal static class ListingQueryParser
     public static bool TryParse(
         string city,
         string featureName,
-        out ListingQuery? query,
-        out string? error)
+        [NotNullWhen(true)] out ListingQuery? query,
+        [NotNullWhen(false)] out string? error)
     {
         query = null;
 

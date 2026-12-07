@@ -1,5 +1,4 @@
-﻿
-namespace RealEstateAgentRanking.Application.Listings;
+﻿namespace RealEstateAgentRanking.Application.Listings;
 
 public enum ListingFeature
 {
