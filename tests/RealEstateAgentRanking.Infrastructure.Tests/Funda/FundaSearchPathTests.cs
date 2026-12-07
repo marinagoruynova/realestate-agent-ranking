@@ -20,4 +20,15 @@ public sealed class FundaSearchPathTests
         var actualPath = FundaSearchPath.ToFundaSearchPath(query);
         Assert.Equal(expectedPath, actualPath);
     }
+
+    public static TheoryData<ListingFeature> AllFeatures => [.. Enum.GetValues<ListingFeature>()];
+
+    [Theory]
+    [MemberData(nameof(AllFeatures))]
+    public void ToFundaSearchPath_EveryFeature_HasAFundaPath(ListingFeature feature)
+    {
+        var path = new ListingQuery("amsterdam", feature).ToFundaSearchPath();
+
+        Assert.StartsWith("/amsterdam/", path, StringComparison.Ordinal);
+    }
 }

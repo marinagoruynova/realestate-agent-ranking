@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/tests/">
     <Project Path="tests/RealEstateAgentRanking.Application.Tests/RealEstateAgentRanking.Application.Tests.csproj" />
+    <Project Path="tests/RealEstateAgentRanking.CLI.Tests/RealEstateAgentRanking.CLI.Tests.csproj" />
     <Project Path="tests/RealEstateAgentRanking.Domain.Tests/RealEstateAgentRanking.Domain.Tests.csproj" />
     <Project Path="tests/RealEstateAgentRanking.Infrastructure.Tests/RealEstateAgentRanking.Infrastructure.Tests.csproj" />
   </Folder>
