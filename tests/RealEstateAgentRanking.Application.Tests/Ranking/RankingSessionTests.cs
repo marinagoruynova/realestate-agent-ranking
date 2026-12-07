@@ -19,12 +19,24 @@ public sealed class RankingSessionTests
     }
 
     [Fact]
-    public async Task LoadListingSnapshotAsync_YieldsAllListingsFromSource()
+    public async Task LoadListingSnapshotAsync_YieldsRunningCountOfListingsRead()
     {
-        GivenListings(Amsterdam, Listing("1", 1), Listing("2", 2));
+        GivenListings(Amsterdam, Listing("1", 1), Listing("2", 2), Listing("3", 1));
+
         var yielded = await _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(["1", "2"], yielded.Select(l => l.ListingId));
+        Assert.Equal([1, 2, 3], yielded);
+    }
+
+    [Fact]
+    public async Task LoadListingSnapshotAsync_WhenNotEnumerated_DoesNotReadSourceOrStoreSnapshot()
+    {
+        GivenListings(Amsterdam, Listing("1", agentId: 1));
+
+        _ = _session.LoadListingSnapshotAsync(Amsterdam, TestContext.Current.CancellationToken);
+
+        Assert.False(_session.IsLoaded(Amsterdam));
+        _ = _listingSource.DidNotReceive().GetListingsAsync(Arg.Any<ListingQuery>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

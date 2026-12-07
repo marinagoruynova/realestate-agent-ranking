@@ -17,19 +17,20 @@ public sealed class RankingSession(IListingSource listingSource)
     /// </summary>
     public bool IsLoaded(ListingQuery query) => _snapshots.ContainsKey(query);
 
-    public async IAsyncEnumerable<ListingRecord> LoadListingSnapshotAsync(
+    public async IAsyncEnumerable<int> LoadListingSnapshotAsync(
         ListingQuery query,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
 
         var builder = new ListingSnapshotBuilder();
+        var count = 0;
 
         await foreach (var listing in listingSource.GetListingsAsync(query, cancellationToken))
         {
             builder.Add(listing);
 
-            yield return listing;
+            yield return ++count;
         }
 
         _snapshots[query] = builder.Build();
