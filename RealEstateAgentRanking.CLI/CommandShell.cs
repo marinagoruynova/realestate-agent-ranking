@@ -56,8 +56,8 @@ internal sealed class CommandShell(RankingSession rankingSession)
     private static void ShowHelp()
     {
         Console.WriteLine("Available commands:");
-        Console.WriteLine($"  {LoadUsage} - Load listings from Funda");
-        Console.WriteLine($"  {TopUsage} - Show the agents with the most listings; run 'load' first");
+        Console.WriteLine($"  {LoadUsage} - Load listings. Example: load -c amsterdam -f none");
+        Console.WriteLine($"  {TopUsage} - Show the agents with the most listings; run 'load' first. Example: top -c amsterdam -f none -n 10");
         Console.WriteLine($"  {"help"} - Show this help message");
         Console.WriteLine($"  {"exit"} - Exit the application");
         Console.WriteLine();
@@ -78,6 +78,8 @@ internal sealed class CommandShell(RankingSession rankingSession)
             Console.WriteLine(error);
             return;
         }
+
+        Console.WriteLine($"Start loading data for {ListingQueryParser.Format(query)}");
 
         var loadedItems = 0;
 

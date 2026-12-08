@@ -9,8 +9,8 @@ Typical questions it answers:
 
 ## How it works
 
-1. **`load`** fetches all matching listings from the Funda API and shows progress as it goes. When the last page has been read, the listings are kept in memory as a snapshot for that city and feature. If any page fails to load, the whole load fails and you need to run `load` again.
-2. **`top`** ranks the agents in a loaded snapshot by number of listings, highest first. Ties are ordered by agent ID, so the output is the same every time.
+1. **`load`** fetches all matching listings from the Funda API and shows progress as it goes. When the last page has been read, the listings are kept in memory as a snapshot for that city and feature. If any page fails to load, the whole load fails and you need to run `load` again (see [decisions.md](decisions.md) for details).
+2. **`top`** ranks the agents in a loaded snapshot by number of listings, highest first. Ties are ordered by agent ID.
 
 
 ## Requirements
@@ -83,6 +83,7 @@ City names are not case-sensitive. Arguments must be given in the order shown ab
 Welcome to the Real Estate Agent Ranking CLI!
 Type 'help' for a list of commands.
 > load -c amsterdam -f none
+Start loading data for -c amsterdam -f none
 Loading amsterdam... 3512 listing(s)
 Loading is done. 3512 listing(s) loaded for amsterdam.
 > top -c amsterdam -f none -n 10
@@ -90,6 +91,7 @@ Loading is done. 3512 listing(s) loaded for amsterdam.
 2. Agent B: 140 listing(s)
 ...
 > load -c amsterdam -f garden
+Start loading data for -c amsterdam -f garden
 Loading amsterdam (Garden)... 610 listing(s)
 Loading is done. 610 listing(s) loaded for amsterdam (Garden).
 > top -c amsterdam -f garden -n 10
@@ -122,3 +124,10 @@ The solution (`RealEstateAgentRanking.slnx`) follows a layered (clean architectu
 | `tests/*` | xUnit test projects for the Domain, Application, Infrastructure and CLI layers. |
 
 Package versions are managed centrally in `Directory.Packages.props`. Shared build settings (target framework) are in `Directory.Build.props`.
+
+## AI usage
+
+[Claude Code](https://claude.com/claude-code) with the Claude Opus 5.5 model was used only for these tasks:
+
+- writing unit tests and documentation
+- code review
