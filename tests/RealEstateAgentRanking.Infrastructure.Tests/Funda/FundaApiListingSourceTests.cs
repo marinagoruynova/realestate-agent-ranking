@@ -18,9 +18,9 @@ public class FundaApiListingSourceTests
     [Fact]
     public async Task GetListingsAsync_ReadsAllPagesInOrder()
     {
-        GivenPage(current: 1, total: 3, Dto("a", agentId: 1), Dto("b", agentId: 2));
-        GivenPage(current: 2, total: 3, Dto("c", agentId: 1));
-        GivenPage(current: 3, total: 3, Dto("d", agentId: 3));
+        GivenPage(current: 1, total: 3, Dto("a", agentId: 1, agentName: "Agent A"), Dto("b", agentId: 2, agentName: "Agent B"));
+        GivenPage(current: 2, total: 3, Dto("c", agentId: 1, agentName: "Agent A"));
+        GivenPage(current: 3, total: 3, Dto("d", agentId: 3, agentName: "Agent C"));
 
         var listings = await LoadAllAsync();
 
@@ -33,7 +33,7 @@ public class FundaApiListingSourceTests
     [Fact]
     public async Task GetListingsAsync_StopsAfterLastPage()
     {
-        GivenPage(current: 1, total: 1, Dto("a", agentId: 1));
+        GivenPage(current: 1, total: 1, Dto("a", agentId: 1, agentName: "Agent A"));
 
         await LoadAllAsync();
 
@@ -56,9 +56,9 @@ public class FundaApiListingSourceTests
     [Fact]
     public async Task GetListingsAsync_EmptyPageInTheMiddle_ContinuesToNextPage()
     {
-        GivenPage(current: 1, total: 3, Dto("a", agentId: 1));
+        GivenPage(current: 1, total: 3, Dto("a", agentId: 1, agentName: "Agent A"));
         GivenPage(current: 2, total: 3);
-        GivenPage(current: 3, total: 3, Dto("c", agentId: 1));
+        GivenPage(current: 3, total: 3, Dto("c", agentId: 1, agentName: "Agent A"));
 
         var listings = await LoadAllAsync();
 
@@ -68,11 +68,56 @@ public class FundaApiListingSourceTests
     [Fact]
     public async Task GetListingsAsync_NullListingOnPage_IsSkipped()
     {
-        GivenPage(current: 1, total: 1, Dto("a", agentId: 1), null!, Dto("b", agentId: 2));
+        GivenPage(current: 1, total: 1, Dto("a", agentId: 1, agentName: "Agent A"), null!, Dto("b", agentId: 2, agentName: "Agent B"));
 
         var listings = await LoadAllAsync();
 
         Assert.Equal(["a", "b"], listings.Select(l => l.ListingId));
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_NullAgentIdInListingNoChildren_IsSkipped()
+    {
+        GivenPage(current: 1, total: 1, Dto("a", agentId: null, agentName: "Agent A"));
+
+        var listings = await LoadAllAsync();
+
+        Assert.Empty(listings);
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_NullAgentNameInListingNoChildren_IsSkipped()
+    {
+        GivenPage(current: 1, total: 1, Dto("a", agentId: 1, agentName: null));
+
+        var listings = await LoadAllAsync();
+
+        Assert.Empty(listings);
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_ListingWithChildren_ReturnsChildrenInsteadOfParent()
+    {
+        var parent = Dto("parent", agentId: 1, agentName: "Agent A");
+        parent.ChildrenObjects = [Dto("child-1", agentId: 2, agentName: "Agent B"), Dto("child-2", agentId: 3, agentName: "Agent C")];
+        GivenPage(current: 1, total: 1, parent);
+
+        var listings = await LoadAllAsync();
+
+        Assert.Equal(["child-1", "child-2"], listings.Select(l => l.ListingId));
+        Assert.Equal([2, 3], listings.Select(l => l.AgentId));
+    }
+
+    [Fact]
+    public async Task GetListingsAsync_ChildListingMissingAgentInfo_IsSkipped()
+    {
+        var parent = Dto("parent", agentId: 1, agentName: "Agent A");
+        parent.ChildrenObjects = [Dto("child-1", agentId: null, agentName: "Agent B")];
+        GivenPage(current: 1, total: 1, parent);
+
+        var listings = await LoadAllAsync();
+
+        Assert.Empty(listings);
     }
 
     private void GivenPage(int current, int total, params ListingDto[] listings) =>
@@ -84,8 +129,8 @@ public class FundaApiListingSourceTests
                 Paging = new PagingDto { HuidigePagina = current, AantalPaginas = total },
             });
 
-    private static ListingDto Dto(string id, int agentId) =>
-        new() { Id = id, MakelaarId = agentId, MakelaarNaam = $"Makelaar {agentId}", Adres = $"Straat {id}" };
+    private static ListingDto Dto(string? id, int? agentId, string? agentName) =>
+        new() { Id = id, MakelaarId = agentId, MakelaarNaam = agentName, Adres = $"Straat {id}" };
 
     private async Task<List<ListingRecord>> LoadAllAsync() =>
         await _listingSource

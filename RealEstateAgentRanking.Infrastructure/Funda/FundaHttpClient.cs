@@ -10,7 +10,7 @@ internal sealed class FundaHttpClient(HttpClient httpClient, FundaApiOptions api
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
-        RespectNullableAnnotations = true,
+        RespectNullableAnnotations = true
     };
 
     /// <summary>

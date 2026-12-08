@@ -4,14 +4,17 @@
 internal sealed class ListingDto
 {
     /// <summary>Property Id.</summary>
-    public required string Id { get; init; }
+    public string? Id { get; init; }
 
     /// <summary>Agent (makelaar) ID.</summary>
-    public required int MakelaarId { get; init; }
+    public int? MakelaarId { get; init; }
 
     /// <summary>Agent (makelaar) name.</summary>
-    public required string MakelaarNaam { get; init; }
+    public string? MakelaarNaam { get; init; }
 
     /// <summary>Property address (adres).</summary>
     public string? Adres { get; init; }
+
+    /// <summary>Nested listing objects. Represents a group of listings under one parent. </summary>
+    public List<ListingDto?>? ChildrenObjects { get; set; }
 }

@@ -16,21 +16,19 @@ internal class FundaApiListingSource(IFundaHttpClient fundaHttpClient) : IListin
     /// </summary>
     public async IAsyncEnumerable<ListingRecord> GetListingsAsync(ListingQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var listings = new List<ListingRecord>();
-
         var page = 1;
         var hasNextPage = true;
+        var filterQuery = query.ToFundaSearchPath();
 
         while (hasNextPage)
         {
-            var filterQuery = query.ToFundaSearchPath();
             var data = await _fundaHttpClient.GetPageAsync(filterQuery, page, PageSize, cancellationToken);
 
             foreach (var x in data.Objects)
             {
-                if (x is not null)
+                foreach (var record in FundaListingMapper.Map(x))
                 {
-                    yield return new ListingRecord(x.Id, x.MakelaarId, x.MakelaarNaam, x.Adres);
+                    yield return record;
                 }
             }
 

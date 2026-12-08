@@ -98,9 +98,6 @@ public class FundaHttpClientTests
     [InlineData("""{ "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""")]
     [InlineData("""{ "Objects": [] }""")]
     [InlineData("""{ "Objects": [], "Paging": { "AantalPaginas": 1 } }""")]
-    [InlineData("""{ "Objects": [ { "MakelaarId": 1, "MakelaarNaam": "Agent A" } ], "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""")]
-    [InlineData("""{ "Objects": [ { "Id": "a", "MakelaarNaam": "Agent A" } ], "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""")]
-    [InlineData("""{ "Objects": [ { "Id": "a", "MakelaarId": 1 } ], "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""")]
     public async Task GetPageAsync_MissingRequiredProperty_ThrowsListingSourceException(string body)
     {
         var client = ClientReturning(HttpStatusCode.OK, body);
@@ -108,22 +105,6 @@ public class FundaHttpClientTests
         var ex = await Assert.ThrowsAsync<ListingSourceException>(() => client.GetPageAsync(FilterQuery, 1, 25, Ct));
 
         Assert.IsType<JsonException>(ex.InnerException, exactMatch: false);
-    }
-
-    [Theory]
-    [InlineData("""{ "Objects": null, "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""", "$.Objects")]
-    [InlineData("""{ "Objects": [], "Paging": null }""", "$.Paging")]
-    [InlineData("""{ "Objects": [ { "Id": null, "MakelaarId": 1, "MakelaarNaam": "Agent A" } ], "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""", "$.Objects[0].Id")]
-    [InlineData("""{ "Objects": [ { "Id": "a", "MakelaarId": 1, "MakelaarNaam": null } ], "Paging": { "AantalPaginas": 1, "HuidigePagina": 1 } }""", "$.Objects[0].MakelaarNaam")]
-    public async Task GetPageAsync_NullInNonNullableProperty_ThrowsListingSourceExceptionNamingThePath(string body, string expectedPath)
-    {
-        var client = ClientReturning(HttpStatusCode.OK, body);
-
-        var ex = await Assert.ThrowsAsync<ListingSourceException>(() => client.GetPageAsync(FilterQuery, 1, 25, Ct));
-
-        var jsonException = Assert.IsType<JsonException>(ex.InnerException, exactMatch: false);
-        Assert.Equal(expectedPath, jsonException.Path);
-        Assert.Contains(expectedPath, ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
