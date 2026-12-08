@@ -6,7 +6,7 @@ using RealEstateAgentRanking.Infrastructure.Funda.Contracts;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
-internal sealed class FundaHttpClient(HttpClient httpClient, FundaApiOptions apiOptions) : IFundaHttpClient
+internal sealed class FundaHttpClient(HttpClient httpClient, FundaOptions apiOptions) : IFundaHttpClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RealEstateAgentRanking.Application;
 using RealEstateAgentRanking.CLI;
 using RealEstateAgentRanking.Infrastructure;
+using RealEstateAgentRanking.Infrastructure.Funda;
 
 var config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -11,17 +12,22 @@ var config = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
-var baseUrl = config["Funda:BaseUrl"];
-var apiKey = config["Funda:ApiKey"];
+var fundaOptions = new FundaOptions(config["Funda:BaseUrl"] ?? "", config["Funda:ApiKey"] ?? "");
 
-if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey))
+var configErrors = fundaOptions.Validate();
+if (configErrors.Count > 0)
 {
-    Console.Error.WriteLine("Configure Funda:BaseUrl and Funda:ApiKey (appsettings.local.json or Funda__ApiKey envvar).");
+    foreach (var error in configErrors)
+    {
+        Console.Error.WriteLine(error);
+    }
+
+    Console.Error.WriteLine("Set them in appsettings.local.json or as Funda__BaseUrl / Funda__ApiKey environment variables.");
     return 1;
 }
 
 using var provider = new ServiceCollection()
-    .AddInfrastructure(baseUrl, apiKey)
+    .AddInfrastructure(fundaOptions)
     .AddApplication()
     .AddScoped<CommandShell>()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });

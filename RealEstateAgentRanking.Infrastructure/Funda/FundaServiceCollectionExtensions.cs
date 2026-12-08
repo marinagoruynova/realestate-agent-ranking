@@ -9,14 +9,14 @@ namespace RealEstateAgentRanking.Infrastructure.Funda;
 
 internal static class FundaServiceCollectionExtensions
 {
-    public static void AddFundaDataSource(this IServiceCollection services, string apiBaseAddress, string apiKey)
+    public static void AddFundaDataSource(this IServiceCollection services, FundaOptions options)
     {
         services.AddScoped<IListingSource, FundaApiListingSource>();
-        services.AddSingleton(sp => new FundaApiOptions(apiKey));
+        services.AddSingleton(options);
 
         services.AddHttpClient<IFundaHttpClient, FundaHttpClient>(c =>
         {
-            c.BaseAddress = new Uri(apiBaseAddress);
+            c.BaseAddress = new Uri(options.BaseUrl);
             c.DefaultRequestHeaders.Add("Accept", "application/json");
             c.Timeout = TimeSpan.FromMinutes(5); // set a high timeout for the http client, the actual timeout will be handled by the resilience handler
         })

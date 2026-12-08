@@ -5,9 +5,9 @@ namespace RealEstateAgentRanking.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string baseUrl, string apiKey)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, FundaOptions fundaOptions)
     {
-        services.AddFundaDataSource(baseUrl, apiKey);
+        services.AddFundaDataSource(fundaOptions);
         return services;
     }
 }

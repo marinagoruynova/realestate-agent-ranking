@@ -158,7 +158,7 @@ public class FundaHttpClientTests
     private static FundaHttpClient CreateClient(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send)
     {
         var httpClient = new HttpClient(new StubHandler(send)) { BaseAddress = new Uri("https://funda.test/") };
-        return new FundaHttpClient(httpClient, new FundaApiOptions("test-key"));
+        return new FundaHttpClient(httpClient, new FundaOptions("https://funda.test/", "test-key"));
     }
 
     private sealed class StubHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
