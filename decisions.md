@@ -4,7 +4,9 @@ A running list of decisions made in this project, with a reason for each.
 
 **Loaded data is kept in memory and reused for the rest of the application run.**
 
-Loading listings from data source takes a long time, because the API is paged and rate-limited. So the data loaded for a particular set of filters (city and feature) is stored in memory and reused for every later ranking request with the same filters, instead of being loaded again.
+Loading listings from data source takes a long time, because the API is paged and rate-limited. So the data loaded for a particular set of filters (city and feature) is stored in memory (see `Dictionary<ListingQuery, AgentRanking> _snapshots`) and reused for every later ranking request with the same filters, instead of being loaded again.
+Data in `Dictionary<ListingQuery, AgentRanking> _snapshots` stored in sorted way, to every next request to get top doesn't sort data again. 
+
 
 **Loading listings is all-or-nothing, and a failed reload keeps the previous data.**
 - If any page fails to load, because of an HTTP error that persists after retries, a response that is not valid JSON, or an empty response the whole load fails and the user has to run `load` again. Listings already read from earlier pages are discarded.
