@@ -1,40 +1,20 @@
-﻿using RealEstateAgentRanking.Application.Listings;
+﻿using System.Diagnostics.CodeAnalysis;
+using RealEstateAgentRanking.Application.Listings;
 using RealEstateAgentRanking.Infrastructure.Funda.Contracts;
 
 namespace RealEstateAgentRanking.Infrastructure.Funda;
 
 internal static class FundaListingMapper
 {
-    public static IEnumerable<ListingRecord> Map(ListingDto? dto)
+    public static bool TryMap(this ListingDto? dto, [NotNullWhen(true)] out ListingRecord? record)
     {
-        if (dto is null) 
-        { 
-            yield break; 
-        }
-
-        if (dto.ChildrenObjects is { Count: > 0 } children)
+        if (dto is null || dto.Id is null || dto.MakelaarId is null || dto.MakelaarNaam is null) 
         {
-            foreach (var child in children)
-            {
-                foreach (var record in MapSingle(child))
-                {
-                    yield return record;
-                }
-            }
-
-            yield break;
+            record = null;
+            return false;
         }
 
-        foreach (var record in MapSingle(dto))
-        {
-            yield return record;
-        }
-    }
-
-    private static IEnumerable<ListingRecord> MapSingle(ListingDto? dto)
-    {
-        if (dto is null || dto.Id is null || dto.MakelaarId is null || dto.MakelaarNaam is null) {  yield break; }
-
-        yield return new ListingRecord(dto.Id, dto.MakelaarId.Value, dto.MakelaarNaam, dto.Adres);
+        record = new ListingRecord(dto.Id, dto.MakelaarId.Value, dto.MakelaarNaam, dto.Adres);
+        return true;
     }
 }

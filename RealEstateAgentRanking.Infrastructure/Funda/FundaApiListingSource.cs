@@ -24,9 +24,24 @@ internal class FundaApiListingSource(IFundaHttpClient fundaHttpClient) : IListin
         {
             var data = await _fundaHttpClient.GetPageAsync(filterQuery, page, PageSize, cancellationToken);
 
-            foreach (var x in data.Objects)
+            foreach (var listing in data.Objects)
             {
-                foreach (var record in FundaListingMapper.Map(x))
+                if (listing is null) 
+                {
+                    continue;
+                }
+
+                if (listing.ChildrenObjects is { Count: > 0 } children)
+                {
+                    foreach (var child in children)
+                    {
+                        if (child.TryMap(out var record))
+                        {
+                            yield return record;
+                        }
+                    }
+                } 
+                else if (listing.TryMap(out var record))
                 {
                     yield return record;
                 }
